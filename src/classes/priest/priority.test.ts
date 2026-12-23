@@ -3,7 +3,7 @@ import reference from '../../../docs/references/auto-shadow.siml?raw'
 import { referenceChoice } from './priority'
 
 test('the four supported priorities remain consecutive in the supplied export', () => {
-  expect(reference).toContain([
+  expect(reference.replace(/\r\n/g, '\n')).toContain([
     '  cast shadow_word_pain if $swp_refresh',
     '  cast devouring_plague if not dot(devouring_plague).is_active',
     '  cast mind_blast',
