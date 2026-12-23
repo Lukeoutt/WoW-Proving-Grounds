@@ -1,0 +1,91 @@
+{
+  "status": "candidate only",
+  "source": "candidate.url.txt",
+  "inflatedSha256": "03d8b11e862a70bfcfee5b87ed4a76ca99f17e211032c43ebb294e2fa1dfdd47",
+  "apiVersion": 5,
+  "talents": "00530200103-3-50042201251312051",
+  "raceId": 4,
+  "rotationType": 1,
+  "equipmentInExportOrder": [
+    {
+      "itemId": 278615,
+      "enchantId": 2544
+    },
+    {
+      "itemId": 278546,
+      "enchantId": 8218
+    },
+    {
+      "itemId": 278946,
+      "enchantId": null
+    },
+    {
+      "itemId": 278270,
+      "enchantId": null
+    },
+    {
+      "itemId": 278236,
+      "enchantId": 8492
+    },
+    {
+      "itemId": 280208,
+      "enchantId": 7665
+    },
+    {
+      "itemId": 278971,
+      "enchantId": 8492
+    },
+    {
+      "itemId": 18405,
+      "enchantId": null
+    },
+    {
+      "itemId": 279495,
+      "enchantId": 2544
+    },
+    {
+      "itemId": 278463,
+      "enchantId": 8492
+    },
+    {
+      "itemId": 275982,
+      "enchantId": null
+    },
+    {
+      "itemId": 278981,
+      "enchantId": null
+    },
+    {
+      "itemId": 272438,
+      "enchantId": null
+    },
+    {
+      "itemId": 278304,
+      "enchantId": null
+    },
+    {
+      "itemId": 278229,
+      "enchantId": 7662
+    },
+    {
+      "itemId": null,
+      "enchantId": null
+    },
+    {
+      "itemId": 278226,
+      "enchantId": null
+    }
+  ],
+  "encounter": {
+    "duration": 180.0,
+    "durationVariation": 5.0,
+    "zoneId": 16597,
+    "targets": [
+      {
+        "id": 31146,
+        "name": "Raid Target",
+        "level": 63
+      }
+    ]
+  }
+}

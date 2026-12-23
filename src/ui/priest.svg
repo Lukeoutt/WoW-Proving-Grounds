@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 400">
+  <defs>
+    <radialGradient id="sky" cx=".54" cy=".46" r=".61">
+      <stop stop-color="#f7cfff"/><stop offset=".45" stop-color="#8a46ce"/>
+      <stop offset="1" stop-color="#211533"/>
+    </radialGradient>
+    <linearGradient id="robe" x2=".8" y2=".5">
+      <stop stop-color="#ba7afa"/><stop offset=".28" stop-color="#643d99"/>
+      <stop offset=".75" stop-color="#261838"/><stop offset="1" stop-color="#100e20"/>
+    </linearGradient>
+    <filter id="glow" x="-100%" y="-300%" width="300%" height="700%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <g id="star"><path fill="#ffebff" d="M0-10 2-2 7 0 2 2 0 10-2 2-7 0-2-2Z"/></g>
+    <g id="half">
+      <path fill="#20122f" d="M0 315 Q-143 233-189 136 Q-172 220-130 254 L-235 220 -153 289 -250 303V400H0Z"/>
+      <path fill="url(#robe)" stroke="#bc85eb" d="M0 301 Q-106 236-157 201 L-129 252 -211 233 -168 284 -246 400H0Z"/>
+      <path fill="#130f23" stroke="#b487c8" stroke-width="3" d="M0 370-186 249-129 322-176 300-127 400H0"/>
+      <path fill="url(#robe)" stroke="#dec1ff" stroke-width="2" d="M0 66Q-69 77-86 166L-116 231-58 294 0 318Z"/>
+      <path fill="#100c20" stroke="#daa5ff" stroke-width="3" d="M0 110Q-59 142-78 220L0 296"/>
+      <path fill="#56367b" d="M0 119-47 166-76 217-48 147Z"/>
+      <path fill="#211634" d="M-108 231-52 139-83 220-35 268Z"/>
+      <path fill="#bb76ff" filter="url(#glow)" d="M-52 180-4 199-13 208-45 201Z"/>
+      <path fill="#fff4ff" d="M-46 187-10 199Q-39 205-46 187"/>
+      <path fill="#35224e" d="M0 312-109 241-73 292-124 277 0 371Z"/>
+      <path fill="#9466b3" d="M0 318-95 257-41 303-79 294 0 338Z"/>
+    </g>
+  </defs>
+  <rect width="500" height="400" fill="url(#sky)"/>
+  <g transform="translate(264 0)">
+    <g fill="none" stroke="#f2c2ff" opacity=".7">
+      <circle cy="189" r="146"/><circle cy="189" r="153" stroke-dasharray="1 7" stroke-width="5"/>
+      <path d="M0 12 169 189 0 366-169 189Z"/>
+    </g>
+    <use href="#star" y="42"/><use href="#star" x="-184" y="96"/>
+    <use href="#star" x="118" y="83"/><use href="#star" x="202" y="169"/>
+    <use href="#half"/><use href="#half" transform="scale(-1 1)"/>
+    <path fill="#0e0b19" stroke="#d6a3ef" stroke-width="3" d="M0 275 29 321 0 373-29 321Z"/>
+    <path fill="#b63cff" filter="url(#glow)" d="M0 295 16 321 0 350-16 321Z"/>
+    <path fill="#eccfff" d="M0 295 13 321 0 350-13 321Z"/>
+    <path fill="#9f45da" d="M0 295 13 321 0 350Z"/>
+    <use href="#star" y="321"/>
+  </g>
+</svg>

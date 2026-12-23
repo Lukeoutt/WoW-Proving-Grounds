@@ -1,0 +1,14 @@
+{
+  "context": {
+    "engineRevision": "262e1ca1ebcdb3a54d3c3b2c10f4478accab5def",
+    "gameBuild": "1.60.1.71427",
+    "hotfixPush": 115123,
+    "profileSha256": "03d8b11e862a70bfcfee5b87ed4a76ca99f17e211032c43ebb294e2fa1dfdd47",
+    "durationMs": 60000,
+    "seed": 1,
+    "rng": "standard",
+    "scenario": "fixed-profile-timed-manual",
+    "spellIds": [10894, 19280, 10947, 1309636, 18807]
+  },
+  "trace": [[0,-1],[0,0],[3000,-1],[4500,2],[4500,3],[7500,-1],[9000,4],[11200,-1],[14000,1],[16000,-1],[18500,3],[29000,-1],[60000,-1]]
+}

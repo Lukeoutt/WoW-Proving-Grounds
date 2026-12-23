@@ -1,0 +1,20 @@
+node_modules/
+dist/
+coverage/
+*.log
+.env*
+!.env.example
+.DS_Store
+
+# Local WoWSims development build
+public/engine/
+
+# Private preview icons from the local WoW installation
+.local-art/
+.local-audio/
+.local-models/
+.local-toolchain/
+.local-benchmarks/
+/capture.json
+/upstream-reference.json
+/MORNING-HANDOFF.md
