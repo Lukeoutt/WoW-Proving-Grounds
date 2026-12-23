@@ -1,14 +1,14 @@
 import { Mesh, tau, type Point } from './geometry'
 import { bearing, clamp, inReach, interval, reach, type World } from './world'
 import { castHand, priest } from './priestModel'
-import { approvedPriestAsset } from './exportedAvatar'
+import { approvedPriestAsset, truefaithAsset } from './exportedAvatar'
 export { Mesh } from './geometry'
 export { scenery } from './scenery'
 
 export type Effect = { slot: number, elapsed: number, duration: number }
-export type AvatarModel = { draw: typeof priest, castHand: typeof castHand, asset?: string }
+export type AvatarModel = { draw: typeof priest, castHand: typeof castHand, asset?: string, fallbackAsset?: string }
 export const avatarModels = {
-  priest: { draw: priest, castHand, asset: approvedPriestAsset },
+  priest: { draw: priest, castHand, asset: approvedPriestAsset, fallbackAsset: truefaithAsset },
 } satisfies Record<string, AvatarModel>
 const gold = 0xffbd56, highlight = 0xffe9aa
 const tints = [0xfa5bfb, 0xb2ff58, 0xc896ff, 0xff4e72, 0x92efff]

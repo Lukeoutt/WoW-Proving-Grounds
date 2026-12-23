@@ -10,7 +10,9 @@ export default defineConfig(({ command }) => ({
   define: {
     __HAS_WOWSIMS__: command==='serve' &&
       ['public/engine/wasm_exec.js', 'public/engine/player.gz'].every(path => existsSync(path)),
-    __LOCAL_PRIEST_ASSET__: JSON.stringify(command==='serve'
+    __LOCAL_WHITEMANE_ASSET__: JSON.stringify(command==='serve' &&
+      existsSync('.local-models/human-priest-whitemane/avatar.json') ? 'human-priest-whitemane' : ''),
+    __LOCAL_TRUEFAITH_ASSET__: JSON.stringify(command==='serve'
       ? ['human-priest-truefaith-transitions','human-priest-truefaith']
         .find(id=>existsSync('.local-models/'+id+'/avatar.json')) ?? ''
       : ''),

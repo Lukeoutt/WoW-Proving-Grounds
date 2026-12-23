@@ -3,7 +3,8 @@ import type { Effect } from './mesh'
 import type { Point } from './geometry'
 import type { camera } from './view'
 
-declare const __LOCAL_PRIEST_ASSET__: string
+declare const __LOCAL_WHITEMANE_ASSET__: string
+declare const __LOCAL_TRUEFAITH_ASSET__: string
 
 export type Clip = { file: string, frames: number, duration: number, source: string }
 type Manifest = {
@@ -19,7 +20,9 @@ export function privateModelPath(...parts: string[]) {
   return import.meta.env.BASE_URL + '.local-models/' + parts.join('/')
 }
 export const hasAvatar = (id: string) => !!privateModelPath(id, 'avatar.json')
-export const approvedPriestAsset = __LOCAL_PRIEST_ASSET__
+export const whitemaneAsset = __LOCAL_WHITEMANE_ASSET__
+export const truefaithAsset = __LOCAL_TRUEFAITH_ASSET__
+export const approvedPriestAsset = whitemaneAsset || truefaithAsset
 const cache = new Map<string, Promise<Model>>()
 
 async function load(id: string): Promise<Model> {

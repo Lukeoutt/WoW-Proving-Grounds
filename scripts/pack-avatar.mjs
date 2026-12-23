@@ -52,9 +52,9 @@ function sample(t, times, values, width, rotation, step) {
   return len ? blend.map(x=>x/len) : [0,0,0,1]
 }
 
-const [source, assetId, ...unexpected] = process.argv.slice(2)
-if (!source || !/^[a-z][a-z0-9-]{1,63}$/.test(assetId ?? '') || unexpected.length) {
-  fail('Usage: node scripts/pack-avatar.mjs <supplied.gltf> <appearance-id>')
+const [source, assetId, rawModel, exportRoot, ...unexpected] = process.argv.slice(2)
+if (!source || !/^[a-z][a-z0-9-]{1,63}$/.test(assetId ?? '') || !!rawModel!==!!exportRoot || unexpected.length) {
+  fail('Usage: node scripts/pack-avatar.mjs <supplied.gltf> <appearance-id> [<raw.m2> <export-root>]')
 }
 const origin=path.dirname(path.resolve(source))
 const out=path.join(fileURLToPath(new URL('../.local-models/', import.meta.url)),assetId)
@@ -62,6 +62,14 @@ if (fs.existsSync(out)) fail('Use a new appearance ID. The existing bundle was p
 function dependency(uri) {
   if (typeof uri!=='string' || !/^[\w.-]+$/.test(uri) || uri==='.' || uri==='..') fail('Expected a local sibling asset: '+uri)
   return path.join(origin,uri)
+}
+function materialFile(uri) {
+  if (!exportRoot) return dependency(uri)
+  if (typeof uri!=='string' || /^[\\/]|:/.test(uri)) fail('Expected a relative texture file')
+  const file=fs.realpathSync(path.resolve(origin,uri.replaceAll('\\','/')))
+  const relative=path.relative(fs.realpathSync(exportRoot),file)
+  if (relative.startsWith('..') || path.isAbsolute(relative)) fail('Texture is outside the export folder')
+  return file
 }
 const gltf=JSON.parse(fs.readFileSync(source,'utf8'))
 if (gltf.asset.version!=='2.0' || gltf.skins?.length!==1) fail('Expected a v2 glTF with one skin')
@@ -86,19 +94,55 @@ function accessor(id) {
     return a.normalized ? value/(2**(8*bytes)-1) : value
   } }
 }
-const vertices=[], indices=[], parts=[], paletteSet=new Map(), textures=[]
+const inverse=accessor(skin.inverseBindMatrices)
+const equipmentSlots={Head:11,'Shoulder (L)':6,'Shoulder (R)':5,'Main-hand':1}
+const attachments=new Map()
+if(rawModel) {
+  // This is the embedded MD20 v272 layout used by the supplied Forever export.
+  // Compare bind pivots so another body or skeleton order cannot be mixed in.
+  const m2=fs.readFileSync(rawModel)
+  const data=m2.subarray(8,8+m2.readUInt32LE(4))
+  if (m2.toString('ascii',0,4)!=='MD21' || data.toString('ascii',0,4)!=='MD20' ||
+    data.readUInt32LE(4)!==272 || data.readUInt32LE(44)!==skin.joints.length) fail('Incompatible M2 attachment source')
+  const boneOffset=data.readUInt32LE(48)
+  for(let joint=0;joint<skin.joints.length;joint++) {
+    const pivot=boneOffset+88*joint+76
+    const bind=[-data.readFloatLE(pivot),-data.readFloatLE(pivot+8),data.readFloatLE(pivot+4)]
+    if(bind.some((value,i)=>!Number.isFinite(value) || Math.abs(value-inverse.get(joint,i+12))>1e-5)) {
+      fail('M2 and glTF bind pivots differ at joint '+joint)
+    }
+  }
+  const count=data.readUInt32LE(240), table=data.readUInt32LE(244)
+  const lookupCount=data.readUInt32LE(248), lookup=data.readUInt32LE(252)
+  for(const [slot,id] of Object.entries(equipmentSlots)) {
+    if (id>=lookupCount) fail('Attachment lookup misses '+slot)
+    const row=data.readInt16LE(lookup+2*id)
+    const offset=table+40*row
+    if(row<0 || row>=count || data.readUInt32LE(offset)!==id) fail('Invalid attachment lookup '+slot)
+    const joint=data.readUInt16LE(offset+4)
+    const position=[data.readFloatLE(offset+8),data.readFloatLE(offset+16),-data.readFloatLE(offset+12)]
+    if(joint>=skin.joints.length || position.some(value=>!Number.isFinite(value))) fail('Invalid attachment '+slot)
+    attachments.set(slot,{joint,position})
+  }
+}
+
+const vertices=[], indices=[], parts=[], paletteSet=new Map(), textures=[], equipment=[]
 const bounds=[Infinity,-Infinity]
 for(const node of gltf.nodes.filter(n=>n.mesh!==undefined)) {
-  if(node.skin!==0 || node.translation || node.rotation || node.scale || node.matrix) fail('Unsupported mesh transform')
+  const slot=/^(.+)_Item[0-9]+_[0-9]+$/.exec(node.name)?.[1]
+  const attachment=node.skin===undefined && slot && attachments.get(slot)
+  if((node.skin!==0 && !attachment) || node.translation || node.rotation || node.scale || node.matrix) fail('Unsupported mesh transform: '+node.name)
+  if(attachment) equipment.push({node:node.name,slot,joint:attachment.joint,position:attachment.position})
   for(const p of gltf.meshes[node.mesh].primitives) {
     if(p.mode!==undefined && p.mode!==4) fail('Expected triangles')
-    const a=p.attributes, [pos,norm,uv,joints,weights]=['POSITION','NORMAL','TEXCOORD_0','JOINTS_0','WEIGHTS_0'].map(k=>accessor(a[k]))
+    const a=p.attributes, [pos,norm,uv]=['POSITION','NORMAL','TEXCOORD_0'].map(k=>accessor(a[k]))
+    const joints=attachment?undefined:accessor(a.JOINTS_0), weights=attachment?undefined:accessor(a.WEIGHTS_0)
     const local=new Map(), ix=accessor(p.indices)
     const material=gltf.materials[p.material]
     const tex=material?.pbrMetallicRoughness?.baseColorTexture
     if (!tex || (tex.texCoord??0)!==0) fail('Expected baked base-color atlas on TEXCOORD_0')
     const image=gltf.images[gltf.textures[tex.index].source]
-    const texFile=dependency(image.uri)
+    const texFile=materialFile(image.uri)
     let texture=textures.indexOf(texFile)
     if (texture<0) { texture=textures.length; textures.push(texFile) }
     parts.push({ texture, offset:indices.length, count:ix.count })
@@ -106,14 +150,17 @@ for(const node of gltf.nodes.filter(n=>n.mesh!==undefined)) {
       const j=ix.get(i)
       if (!local.has(j)) {
         local.set(j,vertices.length/16)
-        const y=pos.get(j,1)
-        bounds[0]=Math.min(bounds[0],y); bounds[1]=Math.max(bounds[1],y)
-        for(const attr of [pos,norm,uv]) for(let k=0;k<attr.width;k++) vertices.push(attr.get(j,k))
-        const ws=[0,1,2,3].map(k=>weights.get(j,k))
+        if(!attachment) {
+          const y=pos.get(j,1)
+          bounds[0]=Math.min(bounds[0],y); bounds[1]=Math.max(bounds[1],y)
+        }
+        for(let k=0;k<3;k++) vertices.push(pos.get(j,k)+(attachment?attachment.position[k]:0))
+        for(const attr of [norm,uv]) for(let k=0;k<attr.width;k++) vertices.push(attr.get(j,k))
+        const ws=weights?[0,1,2,3].map(k=>weights.get(j,k)):[1,0,0,0]
         const sum=ws.reduce((a,b)=>a+b,0)
         if (!sum) fail('Unweighted skin vertex')
         for(let k=0;k<4;k++) {
-          const joint=ws[k] ? joints.get(j,k) : joints.get(j,ws.findIndex(w=>w>0))
+          const joint=attachment?attachment.joint:joints.get(j,ws[k]?k:ws.findIndex(w=>w>0))
           if(joint>=skin.joints.length) fail('Invalid joint')
           if(!paletteSet.has(joint)) paletteSet.set(joint,paletteSet.size)
           vertices.push(paletteSet.get(joint))
@@ -125,7 +172,6 @@ for(const node of gltf.nodes.filter(n=>n.mesh!==undefined)) {
   }
 }
 const bones=[...paletteSet.keys()].map(j=>skin.joints[j])
-const inverse=accessor(skin.inverseBindMatrices)
 const inverseMatrices=[...paletteSet.keys()].map(j=>Array.from({length:16},(_,i)=>inverse.get(j,i)))
 const parents=gltf.nodes.map(()=>-1)
 gltf.nodes.forEach((n,i)=>n.children?.forEach(child=>{parents[child]=i}))
@@ -187,7 +233,8 @@ const imageNames=textures.map((image,i)=>{
   return filename
 })
 const manifest={version:1,source:gltf.asset.generator,assetId,parts,textures:imageNames,joints:bones.length,
-  vertexCount:vertices.length/16,scale:2.04/positionSpan,floor:bounds[0],clips:metadata}
+  vertexCount:vertices.length/16,scale:2.04/positionSpan,floor:bounds[0],clips:metadata,
+  ...(equipment.length?{equipment:equipment.map(entry=>({...entry,paletteIndex:paletteSet.get(entry.joint)}))}:{})}
 fs.writeFileSync(path.join(out,'avatar.json'),JSON.stringify(manifest,null,2)+'\n')
 console.log(assetId, 'vertices',manifest.vertexCount,'triangles',indices.length/3,'active joints',bones.length)
 Object.entries(metadata).forEach(([key,clip])=>console.log(key,clip.source,clip.frames+' frames',clip.duration.toFixed(3)+'s'))

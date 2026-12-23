@@ -83,6 +83,13 @@ export function renderer(canvas: HTMLCanvasElement, avatar?: AvatarModel, invali
   let activeAvatar = avatar
   let wantedAsset = avatar?.asset
   let imported = wantedAsset && hasAvatar(wantedAsset) ? gpuAvatar(gl,wantedAsset,invalidate) : undefined
+  let disposed = false
+  const initial = imported
+  const initialReady = initial?.ready.then(loaded => {
+    const fallback=avatar?.fallbackAsset
+    if(loaded || disposed || imported!==initial || pending || !fallback || fallback===wantedAsset) return loaded
+    return setAvatar({...avatar, asset:fallback})
+  })
   let pending: ReturnType<typeof gpuAvatar> | undefined
   async function setAvatar(next?: AvatarModel) {
     pending?.dispose()
@@ -122,7 +129,7 @@ export function renderer(canvas: HTMLCanvasElement, avatar?: AvatarModel, invali
   }
   return {
     get animated() { return imported?.active ?? false },
-    ready: imported?.ready,
+    ready: initialReady,
     setAvatar,
     draw(w: World, width: number, height: number, effect?: Effect, preview = false) {
       const cam = camera(w,width,height,preview)
@@ -143,6 +150,7 @@ export function renderer(canvas: HTMLCanvasElement, avatar?: AvatarModel, invali
       return cam
     },
     dispose() {
+      disposed=true
       imported?.dispose()
       pending?.dispose()
       pending=undefined

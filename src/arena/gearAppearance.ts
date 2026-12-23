@@ -1,11 +1,11 @@
-import { approvedPriestAsset, hasAvatar, privateModelPath } from './exportedAvatar'
+import { truefaithAsset, hasAvatar, privateModelPath } from './exportedAvatar'
 
 export type Body = string
 export type Wear = { chest: number, feet: number }
 export type Outfit = { classId: string, body: Body, gear: Wear, asset: string, build: string }
 export const gearBuild = '1.60.1.71619'
 export const firstPriest: Outfit = {
-  classId:'priest',body:'human-male',gear:{chest:14154,feet:59},asset:approvedPriestAsset,build:gearBuild,
+  classId:'priest',body:'human-male',gear:{chest:14154,feet:59},asset:truefaithAsset,build:gearBuild,
 }
 
 type Record = { slot: keyof Wear, displayId: number, name: string | null }

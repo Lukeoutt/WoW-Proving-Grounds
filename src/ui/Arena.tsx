@@ -3,6 +3,7 @@ import { keyLabel } from '../arena/bindings'
 import { mapZoomLevels, reach, shootRange } from '../arena/world'
 import { avatarModels, type AvatarModel } from '../arena/mesh'
 import { firstPriest, type Outfit } from '../arena/gearAppearance'
+import { whitemaneAsset } from '../arena/exportedAvatar'
 import type { Mode, Practice } from '../classes/priest/session'
 import { spells } from '../classes/priest/trial'
 import { CastBar, Effects, Hotbar } from './Casting'
@@ -27,7 +28,8 @@ export function Arena({ name, mode, round, back, retry, settings, change, avatar
   const { canvas, label, feedback, controller, hud, failed, panel, setPanel, view, impacts, notice, use } =
     useArena(round, mode, settings, avatar)
   const keys = settings.keys
-  const [outfit,setOutfit]=useState(firstPriest)
+  const [outfit,setOutfit]=useState<Outfit|undefined>(whitemaneAsset && avatar?.asset===whitemaneAsset ? undefined : firstPriest)
+  const [appearanceStatus,setAppearanceStatus]=useState('')
   async function applyOutfit(next: Outfit) {
     if (!await controller.current?.setAvatar?.({ ...(avatar??avatarModels.priest),asset:next.asset })) return false
     setOutfit(next)
@@ -141,7 +143,14 @@ export function Arena({ name, mode, round, back, retry, settings, change, avatar
       <button className="subtle" onClick={back}>End practice &amp; return to title</button>
     </Window>}
     {panel === 'bag' && <Backpack settings={settings} close={close}
-      appearance={<Wardrobe outfit={outfit} apply={applyOutfit}/>}/>}
+      appearance={outfit ? <Wardrobe outfit={outfit} apply={applyOutfit}/> : <details>
+        <summary>Character appearance</summary>
+        <p>The Whitemane outfit is a composed appearance. Equip changes are available on the Truefaith body.</p>
+        {firstPriest.asset && <button className="subtle" onClick={()=>void applyOutfit(firstPriest).then(ok=>{
+          if (!ok) setAppearanceStatus('The Truefaith model could not load.')
+        })}>Use Truefaith appearance</button>}
+        {appearanceStatus && <p role="status">{appearanceStatus}</p>}
+      </details>}/>}
     {(panel === 'settings' || panel === 'talents') &&
       <OptionsWindow panel={panel} close={panel === 'settings' ? close : () => setPanel('menu')} settings={settings} change={change}/>}
     {panel === 'results' && <Results view={view} round={round} back={back} retry={retry}/>}
